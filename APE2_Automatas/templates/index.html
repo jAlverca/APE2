@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lenguajes Formales</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #F8F8EC;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #4A6FA5;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .menu-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .menu-btn {
+            padding: 15px 10px;
+            background: #4A6FA5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .menu-btn:hover {
+            background: #FF8C42;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: #F8F8EC;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close:hover {
+            color: #FF8C42;
+        }
+
+        .modal h2 {
+            color: #4A6FA5;
+            margin-bottom: 20px;
+            margin-top: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 13px;
+            font-family: monospace;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #4A6FA5;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-submit {
+            flex: 1;
+            padding: 12px;
+            background: #4A6FA5;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+
+        .btn-submit:hover {
+            background: #FF8C42;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 12px;
+            background: #ccc;
+            color: #333;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+
+        .btn-cancel:hover {
+            background: #aaa;
+        }
+
+        .resultado {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            border-left: 4px solid #4A6FA5;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .resultado.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .resultado h4 {
+            color: #4A6FA5;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .resultado-text {
+            color: #333;
+            font-size: 13px;
+            word-break: break-word;
+            font-family: monospace;
+        }
+
+        .error {
+            color: #d32f2f;
+            margin-top: 10px;
+            padding: 10px;
+            background: #ffebee;
+            border-radius: 5px;
+            border-left: 4px solid #d32f2f;
+            display: none;
+            font-size: 13px;
+        }
+
+        .error.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #4A6FA5;
+            margin: 10px 0;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4A6FA5;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+            margin-top: 30px;
+            border-top: 1px solid #ddd;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔤 Lenguajes Formales</h1>
+        <p class="subtitle">Operaciones sobre Lenguajes Formales</p>
+
+        <div class="menu-section">
+            <button class="menu-btn" onclick="abrirModal('generarModal')">📝 Generar Cadenas</button>
+            <button class="menu-btn" onclick="abrirModal('pertenenciaModal')">✓ Pertenencia</button>
+            <button class="menu-btn" onclick="abrirModal('unionModal')">∪ Unión</button>
+            <button class="menu-btn" onclick="abrirModal('concatenacionModal')">· Concatenación</button>
+            <button class="menu-btn" onclick="abrirModal('kleeneStarModal')">* Kleene Star</button>
+            <button class="menu-btn" onclick="abrirModal('kleenePlusModal')">⁺ Kleene Plus</button>
+        </div>
+
+        <button class="menu-btn" style="width: 100%;" onclick="abrirModal('crecimientoModal')">📊 Análisis de Crecimiento</button>
+
+        <div class="footer">
+            <p>Proyecto de Lenguajes Formales - APE2 Autómatas</p>
+        </div>
+    </div>
+
+    <!-- MODALES -->
+
+    <!-- Generar Cadenas -->
+    <div id="generarModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarModal('generarModal')">&times;</span>
+            <h2>Generar Cadenas</h2>
+            <div class="form-group">
+                <label>Alfabeto (ej: a,b,c)</label>
+                <input type="text" id="genAlfa" placeholder="a,b">
+            </div>
+            <div class="form-group">
+                <label>Longitud máxima</label>
+                <input type="number" id="genLen" placeholder="2" min="0" max="5">
+            </div>
+            <div class="button-group">
+                <button class="btn-submit" onclick="ejecutar('generar')">Generar</button>
+                <button class="btn-cancel" onclick="cerrarModal('generarModal')">Cerrar</button>
+            </div>
+            <div class="loading" id="genLoading"><div class="spinner"></div></div>
+            <div class="error" id="genError"></div>
+            <div class="resultado" id="genResult">
+                <h4>Resultado:</h4>
+                <div class="resultado-text" id="genText"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pertenencia -->
+    <div id="pertenenciaModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarModal('pertenenciaModal')">&times;</span>
+            <h2>Pertenencia</h2>
+            <div class="form-group">
+                <label>Cadena a verificar</label>
+                <input type="text" id="perCadena" placeholder="aba">
+            </div>
+            <div class="form-group">
+                <label>Lenguaje (ej: a,b,ab)</label>
+                <input type="text" id="perLeng" placeholder="a,b,ab">
+            </div>
+            <div class="button-group">
+                <button class="btn-submit" onclick="ejecutar('pertenencia')">Verificar</button>
+                <button class="btn-cancel" onclick="cerrarModal('pertenenciaModal')">Cerrar</button>
+            </div>
+            <div class="loading" id="perLoading"><div class="spinner"></div></div>
+            <div class="error" id="perError"></div>
+            <div class="resultado" id="perResult">
+                <h4>Resultado:</h4>
+                <div class="resultado-text" id="perText"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Unión -->
+    <div id="unionModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarModal('unionModal')">&times;</span>
+            <h2>Unión de Lenguajes</h2>
+            <div class="form-group">
+                <label>L1 (ej: a,b)</label>
+                <input type="text" id="uL1" placeholder="a,b">
+            </div>
+            <div class="form-group">
+                <label>L2 (ej: c,d)</label>
+                <input type="text" id="uL2" placeholder="c,d">
+            </div>
+            <div class="button-group">
+                <button class="btn-submit" onclick="ejecutar('union')">Unir</button>
+                <button class="btn-cancel" onclick="cerrarModal('unionModal')">Cerrar</button>
+            </div>
+            <div class="loading" id="uLoading"><div class="spinner"></div></div>
+            <div class="error" id="uError"></div>
+            <div class="resultado" id="uResult">
+                <h4>Resultado:</h4>
+                <div class="resultado-text" id="uText"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Concatenación -->
+    <div id="concatenacionModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarModal('concatenacionModal')">&times;</span>
+            <h2>Concatenación</h2>
+            <div class="form-group">
+                <label>L1 (ej: a,b)</label>
+                <input type="text" id="cL1" placeholder="a,b">
+            </div>
+            <div class="form-group">
+                <label>L2 (ej: c,d)</label>
+                <input type="text" id="cL2" placeholder="c,d">
+            </div>
+            <div class="button-group">
+                <button class="btn-submit" onclick="ejecutar('concatenacion')">Concatenar</button>
+                <button class="btn-cancel" onclick="cerrarModal('concatenacionModal')">Cerrar</button>
+            </div>
+            <div class="loading" id="cLoading"><div class="spinner"></div></div>
+            <div class="error" id="cError"></div>
+            <div class="resultado" id="cResult">
+                <h4>Resultado:</h4>
+                <div class="resultado-text" id="cText"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kleene Star -->
+    <div id="kleeneStarModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarModal('kleeneStarModal')">&times;</span>
+            <h2>Kleene Star</h2>
+            <div class="form-group">
+                <label>Lenguaje (ej: a,b)</label>
+                <input type="text" id="ksL" placeholder="a,b">
+            </div>
+            <div class="form-group">
+                <label>Iteraciones máximas</label>
+                <input type="number" id="ksIter" placeholder="2" min="0" max="5">
+            </div>
+            <div class="button-group">
+                <button class="btn-submit" onclick="ejecutar('kleeneStar')">Calcular</button>
+                <button class="btn-cancel" onclick="cerrarModal('kleeneStarModal')">Cerrar</button>
+            </div>
+            <div class="loading" id="ksLoading"><div class="spinner"></div></div>
+            <div class="error" id="ksError"></div>
+            <div class="resultado" id="ksResult">
+                <h4>Resultado:</h4>
+                <div class="resultado-text" id="ksText"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kleene Plus -->
+    <div id="kleenePlusModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarModal('kleenePlusModal')">&times;</span>
+            <h2>Kleene Plus</h2>
+            <div class="form-group">
+                <label>Lenguaje (ej: a,b)</label>
+                <input type="text" id="kpL" placeholder="a,b">
+            </div>
+            <div class="form-group">
+                <label>Iteraciones máximas</label>
+                <input type="number" id="kpIter" placeholder="2" min="0" max="5">
+            </div>
+            <div class="button-group">
+                <button class="btn-submit" onclick="ejecutar('kleenePlus')">Calcular</button>
+                <button class="btn-cancel" onclick="cerrarModal('kleenePlusModal')">Cerrar</button>
+            </div>
+            <div class="loading" id="kpLoading"><div class="spinner"></div></div>
+            <div class="error" id="kpError"></div>
+            <div class="resultado" id="kpResult">
+                <h4>Resultado:</h4>
+                <div class="resultado-text" id="kpText"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Crecimiento -->
+    <div id="crecimientoModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarModal('crecimientoModal')">&times;</span>
+            <h2>Análisis de Crecimiento</h2>
+            <div class="form-group">
+                <label>Lenguaje (ej: a,b)</label>
+                <input type="text" id="crL" placeholder="a,b">
+            </div>
+            <div class="button-group">
+                <button class="btn-submit" onclick="ejecutar('crecimiento')">Analizar</button>
+                <button class="btn-cancel" onclick="cerrarModal('crecimientoModal')">Cerrar</button>
+            </div>
+            <div class="loading" id="crLoading"><div class="spinner"></div></div>
+            <div class="error" id="crError"></div>
+            <div class="resultado" id="crResult">
+                <h4>Resultado (Iteraciones - Elementos):</h4>
+                <div class="resultado-text" id="crText"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function abrirModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        function cerrarModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+
+        function limpiarErrores(prefix) {
+            document.getElementById(prefix + 'Error').classList.remove('show');
+            document.getElementById(prefix + 'Error').textContent = '';
+        }
+
+        function mostrarError(prefix, mensaje) {
+            document.getElementById(prefix + 'Error').textContent = '❌ ' + mensaje;
+            document.getElementById(prefix + 'Error').classList.add('show');
+        }
+
+        function mostrarResultado(prefix, resultado) {
+            const resultDiv = document.getElementById(prefix + 'Result');
+            const textDiv = document.getElementById(prefix + 'Text');
+            
+            if (Array.isArray(resultado)) {
+                if (resultado.length === 0) {
+                    textDiv.textContent = '[]';
+                } else {
+                    textDiv.textContent = '[ ' + resultado.join(', ') + ' ]';
+                }
+            } else if (typeof resultado === 'boolean') {
+                textDiv.textContent = resultado ? '✓ Sí, pertenece' : '✗ No, no pertenece';
+            } else {
+                textDiv.textContent = JSON.stringify(resultado);
+            }
+            
+            resultDiv.classList.add('show');
+        }
+
+        async function ejecutar(operacion) {
+            const endpoints = {
+                'generar': { url: '/api/generar-cadenas', prefix: 'gen' },
+                'pertenencia': { url: '/api/pertenencia', prefix: 'per' },
+                'union': { url: '/api/union', prefix: 'u' },
+                'concatenacion': { url: '/api/concatenacion', prefix: 'c' },
+                'kleeneStar': { url: '/api/kleene-star', prefix: 'ks' },
+                'kleenePlus': { url: '/api/kleene-plus', prefix: 'kp' },
+                'crecimiento': { url: '/api/crecimiento', prefix: 'cr' }
+            };
+
+            const config = endpoints[operacion];
+            const prefix = config.prefix;
+            
+            limpiarErrores(prefix);
+            
+            let payload = {};
+            
+            try {
+                switch(operacion) {
+                    case 'generar':
+                        payload = {
+                            alfabeto: document.getElementById('genAlfa').value,
+                            max_len: document.getElementById('genLen').value
+                        };
+                        break;
+                    case 'pertenencia':
+                        payload = {
+                            cadena: document.getElementById('perCadena').value,
+                            lenguaje: document.getElementById('perLeng').value
+                        };
+                        break;
+                    case 'union':
+                        payload = {
+                            L1: document.getElementById('uL1').value,
+                            L2: document.getElementById('uL2').value
+                        };
+                        break;
+                    case 'concatenacion':
+                        payload = {
+                            L1: document.getElementById('cL1').value,
+                            L2: document.getElementById('cL2').value
+                        };
+                        break;
+                    case 'kleeneStar':
+                        payload = {
+                            L: document.getElementById('ksL').value,
+                            max_iter: document.getElementById('ksIter').value
+                        };
+                        break;
+                    case 'kleenePlus':
+                        payload = {
+                            L: document.getElementById('kpL').value,
+                            max_iter: document.getElementById('kpIter').value
+                        };
+                        break;
+                    case 'crecimiento':
+                        payload = {
+                            L: document.getElementById('crL').value
+                        };
+                        break;
+                }
+
+                document.getElementById(prefix + 'Loading').style.display = 'block';
+
+                const response = await fetch(config.url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                document.getElementById(prefix + 'Loading').style.display = 'none';
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    mostrarError(prefix, error.error || 'Error en la operación');
+                    return;
+                }
+
+                const data = await response.json();
+                if (data.success) {
+                    mostrarResultado(prefix, data.resultado);
+                } else {
+                    mostrarError(prefix, data.error || 'Error desconocido');
+                }
+            } catch (error) {
+                document.getElementById(prefix + 'Loading').style.display = 'none';
+                mostrarError(prefix, error.message);
+            }
+        }
+    </script>
+</body>
+</html>
